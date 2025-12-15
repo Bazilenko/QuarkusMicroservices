@@ -1,4 +1,4 @@
-package com.kifiukvasyl.model;
+package com.kifiukvasyl.models;
 
 public class Course {
     public Long id;

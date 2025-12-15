@@ -1,6 +1,6 @@
 package com.kifiukvasyl.enrollment;
 
-import com.kifiukvasyl.model.Enrollment;
+import com.kifiukvasyl.models.Enrollment;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -15,7 +15,7 @@ public class FakeEnrollmentRepository {
 
     public Enrollment save(Long userId, Long courseId) {
         Long newId = idCounter.incrementAndGet();
-        Enrollment enrollment = new Enrollment(newId,userId, courseId);
+        Enrollment enrollment = new Enrollment(newId, userId, courseId);
         enrollments.add(enrollment);
         System.out.println("Enrolled user " + userId + " to course " + courseId);
         return enrollment;

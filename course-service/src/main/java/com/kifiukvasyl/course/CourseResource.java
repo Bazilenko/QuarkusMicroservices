@@ -1,23 +1,25 @@
 package com.kifiukvasyl.course;
 
-import com.kifiukvasyl.data.CourseInMemoryRepository;
+import com.kifiukvasyl.data.FakeCourseRepository;
 import com.kifiukvasyl.model.Course;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import java.util.List;
+
 
 @Path("/courses")
 @Produces(MediaType.APPLICATION_JSON)
 public class CourseResource {
 
-    private final CourseInMemoryRepository repository;
+    private final FakeCourseRepository repository;
 
-    // Ін'єкція залежностей через конструктор (Listing 4.7)
-    public CourseResource(CourseInMemoryRepository repository) {
+
+    public CourseResource(FakeCourseRepository repository) {
         this.repository = repository;
     }
 
@@ -28,7 +30,14 @@ public class CourseResource {
 
     @GET
     @Path("/{id}")
-    public Course getById(@PathParam("id") int id) {
-        return repository.findById(id);
+    public Response getById(@PathParam("id") int id) {
+        Course course =  repository.findById(id);
+        if(course == null) {
+            return Response
+                    .status(Response.Status.NOT_FOUND)
+                    .entity("Course with id " + id + " not found!")
+                    .build();
+        }
+        return Response.ok(course).build();
     }
 }

@@ -8,11 +8,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import com.kifiukvasyl.enrollment.client.CourseClient;
-import com.kifiukvasyl.enrollment.FakeEnrollmentRepository;
-import com.kifiukvasyl.model.EnrollmentRequest; // Створіть цей клас
 import com.kifiukvasyl.enrollment.grpc.*;// gRPC
 import org.eclipse.microprofile.rest.client.inject.RestClient;
-import jakarta.ws.rs.Path;
 
 @Path("/enrollments")
 public class EnrollmentResource {
@@ -32,7 +29,7 @@ public class EnrollmentResource {
         this.paymentService = paymentService;
     }
 
-    // Створіть цей клас (можна як вкладений або в model/)
+
     public static class EnrollmentRequest {
         public int userId;
         public int courseId;
@@ -42,7 +39,7 @@ public class EnrollmentResource {
     @Produces(MediaType.TEXT_PLAIN)
     public Response enroll(EnrollmentRequest request) {
 
-        com.kifiukvasyl.model.Course course;
+        com.kifiukvasyl.models.Course course;
         try {
             course = courseClient.getById(request.courseId);
             if (course == null) {

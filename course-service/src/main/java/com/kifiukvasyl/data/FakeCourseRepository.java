@@ -9,11 +9,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 
 @ApplicationScoped
-public class CourseInMemoryRepository {
+public class FakeCourseRepository {
     private final AtomicLong idCounter = new AtomicLong(0);
     private final List<Course> courses = new CopyOnWriteArrayList<>();
 
-    public CourseInMemoryRepository() {
+    public FakeCourseRepository() {
         this.save(new Course( "Quarkus in Action", "Learn from scratch", "Programming",1L, 100.00));
         this.save(new Course( "Modern Java", "Java from scratch", "Programming", 2L,50.00));
     }

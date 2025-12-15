@@ -1,6 +1,6 @@
 package com.kifiukvasyl.enrollment.client;
 
-import com.kifiukvasyl.model.Course;
+import com.kifiukvasyl.models.Course;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;

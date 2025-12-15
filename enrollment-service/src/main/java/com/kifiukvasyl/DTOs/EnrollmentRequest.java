@@ -1,4 +1,4 @@
-package com.kifiukvasyl.model;
+package com.kifiukvasyl.DTOs;
 
 public class EnrollmentRequest {
     public int userId;
