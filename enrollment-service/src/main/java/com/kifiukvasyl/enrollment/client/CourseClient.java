@@ -1,4 +1,4 @@
-package com.kifiukvasyl.enrollment;
+package com.kifiukvasyl.enrollment.client;
 
 import com.kifiukvasyl.model.Course;
 import jakarta.ws.rs.GET;

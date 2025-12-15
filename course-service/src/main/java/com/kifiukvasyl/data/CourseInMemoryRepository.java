@@ -1,6 +1,6 @@
-package com.kifiukvasyl.Course.data;
+package com.kifiukvasyl.data;
 
-import com.kifiukvasyl.Course.model.Course;
+import com.kifiukvasyl.model.Course;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.Collections;

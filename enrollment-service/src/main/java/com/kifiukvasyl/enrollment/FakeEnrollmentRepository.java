@@ -1,6 +1,6 @@
-package com.kifiukvasyl.enrollment.enrollment;
+package com.kifiukvasyl.enrollment;
 
-import com.kifiukvasyl.enrollment.model.Enrollment;
+import com.kifiukvasyl.model.Enrollment;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
