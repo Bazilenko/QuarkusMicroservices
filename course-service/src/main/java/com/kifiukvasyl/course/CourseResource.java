@@ -1,56 +1,43 @@
 package com.kifiukvasyl.course;
 
-import com.kifiukvasyl.data.FakeCourseRepository;
+
+import com.kifiukvasyl.DTOs.CreateCourseRequest;
 import com.kifiukvasyl.model.Course;
-import io.quarkus.security.Authenticated;
-import jakarta.inject.Inject;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.SecurityContext;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 
 import java.util.List;
 
-@Authenticated
 @Path("/courses")
 @Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
 public class CourseResource {
 
-    private final FakeCourseRepository repository;
-
-
-    public CourseResource(FakeCourseRepository repository) {
-        this.repository = repository;
+    @GET
+    public List<Course> list() {
+        return Course.listAll();
     }
 
-    @GET
-    public List<Course> getAll() {
-        return repository.findAll();
+    @POST
+    @Transactional
+    public void add(CreateCourseRequest courseReq) {
+        Course course = new Course();
+        course.teacherId = courseReq.teacherId;
+        course.price = courseReq.price;
+        course.category = courseReq.category;
+        course.description = courseReq.description;
+        course.title = courseReq.title;
+        course.persist();
     }
 
-    @GET
+    @DELETE
     @Path("/{id}")
-    public Response getById(@PathParam("id") int id) {
-        Course course =  repository.findById(id);
-        if(course == null) {
-            return Response
-                    .status(Response.Status.NOT_FOUND)
-                    .entity("Course with id " + id + " not found!")
-                    .build();
-        }
-        return Response.ok(course).build();
-    }
-
-    @Inject
-    JsonWebToken jwt;
-
-    @GET
-    @Path("/who")
-    public String who() {
-        return jwt.getName();
+    @Transactional
+    public void delete(@PathParam("id") Long id) {
+        Course.deleteById(id);
     }
 }

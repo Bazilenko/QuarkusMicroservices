@@ -1,7 +1,11 @@
 package com.kifiukvasyl.model;
 
-public class Course {
-    public Long id;
+import io.quarkus.hibernate.orm.panache.PanacheEntity;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+
+@Entity
+public class Course extends PanacheEntity {
     public String title;
     public String description;
     public String category;
