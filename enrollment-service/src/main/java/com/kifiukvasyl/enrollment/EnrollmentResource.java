@@ -1,79 +1,132 @@
 package com.kifiukvasyl.enrollment;
 
+import com.kifiukvasyl.DTOs.EnrollmentRequest;
+import com.kifiukvasyl.enrollment.client.CourseClient;
+import com.kifiukvasyl.enrollment.grpc.PaymentGrpcService;
+import com.kifiukvasyl.enrollment.grpc.PaymentRequest;
+import com.kifiukvasyl.enrollment.grpc.PaymentStatusResponse;
+import com.kifiukvasyl.models.Course;
+import com.kifiukvasyl.models.Enrollment;
 import io.quarkus.grpc.GrpcClient;
-import io.quarkus.oidc.token.propagation.common.AccessToken;
-import io.quarkus.security.Authenticated;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
+import io.smallrye.common.annotation.Blocking;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-
-import com.kifiukvasyl.enrollment.client.CourseClient;
-import com.kifiukvasyl.enrollment.grpc.*;// gRPC
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
-@Authenticated
+import java.util.List;
+
 @Path("/enrollments")
 public class EnrollmentResource {
 
-    private final FakeEnrollmentRepository enrollmentRepo;
-    private final CourseClient courseClient;
-    private final PaymentGrpcService paymentService;
+
+    @Inject
+    EnrollmentRepository repository;
 
 
-    public EnrollmentResource(
-            FakeEnrollmentRepository enrollmentRepo,
-            @RestClient CourseClient courseClient,
+    @Inject
+    @RestClient
+    CourseClient courseClient;
 
-            @GrpcClient("payment") PaymentGrpcService paymentService
-    ) {
-        this.enrollmentRepo = enrollmentRepo;
-        this.courseClient = courseClient;
-        this.paymentService = paymentService;
+
+    @GrpcClient("payment")
+    PaymentGrpcService paymentService;
+
+    @GET
+    public List<Enrollment> getAll() {
+        return repository.listAll();
+    }
+
+    @PUT
+    @Path("/{id}")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Transactional
+    public Response update(@PathParam("id") Long id, EnrollmentRequest request) {
+
+        Enrollment entity = repository.findById(id);
+
+        if (entity == null) {
+            return Response.status(Response.Status.NOT_FOUND).entity("Запис не знайдено").build();
+        }
+
+
+        entity.userId = request.userId;
+        entity.courseId = request.courseId;
+
+
+
+        return Response.ok(entity).build();
     }
 
 
-    public static class EnrollmentRequest {
-        public int userId;
-        public int courseId;
+    @DELETE
+    @Path("/{id}")
+    @Transactional
+    public Response delete(@PathParam("id") Long id) {
+
+        boolean deleted = repository.deleteById(id);
+
+        if (deleted) {
+            return Response.noContent().build();
+        } else {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
     }
 
     @POST
+    @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.TEXT_PLAIN)
+    @Blocking
+    @Transactional
     public Response enroll(EnrollmentRequest request) {
 
-        com.kifiukvasyl.models.Course course;
+        Course course;
         try {
             course = courseClient.getById(request.courseId);
             if (course == null) {
                 return Response.status(404).entity("Курс не знайдено").build();
             }
         } catch (Exception e) {
-            return Response.status(500).entity("Сервіс курсів недоступний: " + e.getMessage()).build();
+            return Response.status(500).entity("Помилка Course Service: " + e.getMessage()).build();
         }
 
-
-        PaymentRequest paymentReq = PaymentRequest.newBuilder()
-                .setUserId(request.userId)
-                .setCourseId(request.courseId)
-                .build();
 
         PaymentStatusResponse paymentStatus;
         try {
+            PaymentRequest paymentReq = PaymentRequest.newBuilder()
+                    .setUserId(request.userId)
+                    .setCourseId(request.courseId)
+                    .build();
+
+
             paymentStatus = paymentService.getPaymentStatus(paymentReq)
                     .await().indefinitely();
+
         } catch (Exception e) {
-            return Response.status(500).entity("Сервіс оплати недоступний: " + e.getMessage()).build();
+            return Response.status(500).entity("Помилка Payment Service: " + e.getMessage()).build();
         }
 
+
         if ("PAID".equals(paymentStatus.getStatus())) {
-            enrollmentRepo.save((long) request.userId, (long) request.courseId);
+
+
+            Enrollment enrollment = new Enrollment();
+            enrollment.userId = request.userId;
+            enrollment.courseId = request.courseId;
+
+
+            repository.persist(enrollment);
+
             return Response.ok("Успішно зараховано на курс: " + course.title).build();
         } else {
             return Response.status(Response.Status.BAD_REQUEST)
-                    .entity("Не вдалося зарахувати. Статус оплати: " + paymentStatus.getStatus())
+                    .entity("Оплата не пройшла. Статус: " + paymentStatus.getStatus())
                     .build();
         }
+
+
     }
 }

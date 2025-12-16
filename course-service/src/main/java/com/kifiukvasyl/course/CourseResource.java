@@ -16,6 +16,15 @@ import java.util.List;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class CourseResource {
+    @GET
+    @Path("/{id}")
+    public Course getById(@PathParam("id") Long id) {
+        Course course = Course.findById(id);
+        if (course == null) {
+            throw new WebApplicationException("Course not found", 404);
+        }
+        return course;
+    }
 
     @GET
     public List<Course> list() {
