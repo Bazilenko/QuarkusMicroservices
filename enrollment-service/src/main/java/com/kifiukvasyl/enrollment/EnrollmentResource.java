@@ -1,6 +1,8 @@
 package com.kifiukvasyl.enrollment;
 
 import io.quarkus.grpc.GrpcClient;
+import io.quarkus.oidc.token.propagation.common.AccessToken;
+import io.quarkus.security.Authenticated;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -11,6 +13,7 @@ import com.kifiukvasyl.enrollment.client.CourseClient;
 import com.kifiukvasyl.enrollment.grpc.*;// gRPC
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
+@Authenticated
 @Path("/enrollments")
 public class EnrollmentResource {
 
@@ -22,6 +25,7 @@ public class EnrollmentResource {
     public EnrollmentResource(
             FakeEnrollmentRepository enrollmentRepo,
             @RestClient CourseClient courseClient,
+
             @GrpcClient("payment") PaymentGrpcService paymentService
     ) {
         this.enrollmentRepo = enrollmentRepo;
