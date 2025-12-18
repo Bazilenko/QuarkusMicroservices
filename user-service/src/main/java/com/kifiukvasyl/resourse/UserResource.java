@@ -3,6 +3,7 @@ package com.kifiukvasyl.resourse;
 import com.kifiukvasyl.BLL.DTOs.UserConciseResponse;
 import com.kifiukvasyl.BLL.DTOs.UserCreateRequest;
 import com.kifiukvasyl.helpers.mapper.UserMapper;
+import com.kifiukvasyl.model.Notification;
 import com.kifiukvasyl.model.User;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
@@ -23,6 +24,12 @@ public class UserResource {
     @GET
     public List<User> getAll() {
         return User.listAll();
+    }
+
+    @GET
+    @Path("all-notifications")
+    public List<Notification> getAllNotifications() {
+        return Notification.listAll();
     }
 
     @GET
