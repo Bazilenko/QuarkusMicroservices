@@ -14,6 +14,8 @@ import jakarta.transaction.Transactional;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import org.eclipse.microprofile.reactive.messaging.Channel;
+import org.eclipse.microprofile.reactive.messaging.Emitter;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
 
 import java.util.List;
@@ -29,6 +31,10 @@ public class EnrollmentResource {
     @Inject
     @RestClient
     CourseClient courseClient;
+
+    @Inject
+    @Channel("enrollment-success")
+    Emitter<EnrollmentEvent> enrollmentEmitter;
 
 
     @GrpcClient("payment")
@@ -116,9 +122,17 @@ public class EnrollmentResource {
             Enrollment enrollment = new Enrollment();
             enrollment.userId = request.userId;
             enrollment.courseId = request.courseId;
-
-
             repository.persist(enrollment);
+
+
+            EnrollmentEvent event = new EnrollmentEvent(
+                    request.userId,
+                    request.courseId,
+                    course.title
+            );
+
+
+            enrollmentEmitter.send(event);
 
             return Response.ok("Успішно зараховано на курс: " + course.title).build();
         } else {
