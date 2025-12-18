@@ -1,12 +1,23 @@
 package com.kifiukvasyl.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name="payments")
 public class Payment {
-    public Long id;
-    public Long userId;
-    public Long courseId;
+    @Id
+    @GeneratedValue
+    public int id;
+    public int userId;
+    public int courseId;
     public String status;
 
-    public Payment( Long userId, Long courseId, String status) {
+    public Payment(){}
+
+    public Payment( int userId, int courseId, String status) {
         this.userId = userId;
         this.courseId = courseId;
         this.status = status;
